@@ -1,0 +1,362 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document Search</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to left, #ffffff, #faf8f7);
+            padding: 10px;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            height: calc(100% - 20px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .search-bar {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-shrink: 0;
+            width: 100%;
+        }
+
+        .logo {
+            flex-shrink: 0;
+        }
+
+        .logo img {
+            height: 50px;
+            width: auto;
+        }
+
+        .search-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            border: 3px solid #b3891d;
+            border-radius: 8px;
+            background: white;
+            padding: 0;
+            gap: 0;
+            min-height: 50px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 15px 20px;
+            border: none;
+            font-size: 18px;
+            font-style: italic;
+            color: #999;
+            background: transparent;
+            outline: none;
+        }
+
+        .search-input::placeholder {
+            color: #999;
+        }
+
+        .divider {
+            width: 1px;
+            height: 40px;
+            background-color: #b3891d;
+        }
+
+        .year-filter {
+            padding: 15px 20px;
+            border: none;
+            font-size: 18px;
+            background: transparent;
+            color: #999;
+            cursor: pointer;
+            min-width: 120px;
+            appearance: none;
+            outline: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b3891d' stroke-width='2'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/csvg%3e");
+            background-repeat: no-repeat;
+            background-position: right 8px center;
+            background-size: 1.2em;
+            padding-right: 30px;
+        }
+
+        .year-filter:hover {
+            color: #666;
+        }
+
+        .divider2 {
+            width: 1px;
+            height: 40px;
+            background-color: #b3891d;
+        }
+
+        .search-btn {
+            background-color: transparent;
+            color: #666;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 0;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.3s;
+            outline: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .search-btn:hover {
+            color: #b31a08;
+        }
+
+        .search-icon {
+            width: 22px;
+            height: 22px;
+        }
+
+        .main-content {
+            background-color: white;
+            border: 3px solid #b3891d;
+            border-radius: 8px;
+            padding: 30px;
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            min-height: 0;
+        }
+
+        /* Scrollbar */
+        .main-content::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .main-content::-webkit-scrollbar-track {
+            background: #f0eeee;
+            border-radius: 5px;
+        }
+
+        .main-content::-webkit-scrollbar-thumb {
+            background: #b3891d;
+            border-radius: 5px;
+        }
+
+        .main-content::-webkit-scrollbar-thumb:hover {
+            background: #8a6a15;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 100px 20px;
+            color: #666;
+            font-size: 18px;
+        }
+
+        .file-item {
+            background-color: #f0eeee;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .file-info {
+            flex: 1;
+            padding-right: 20px;
+        }
+
+        .file-name {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .file-preview {
+            font-size: 14px;
+            color: #333;
+            line-height: 1.5;
+        }
+
+        .file-preview .highlight {
+            color: #b31a08;
+            font-weight: bold;
+        }
+
+        .file-actions {
+            display: flex;
+            gap: 15px;
+            flex-shrink: 0;
+        }
+
+        .action-btn {
+            padding: 12px 35px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: opacity 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .action-btn:hover {
+            opacity: 0.9;
+        }
+
+        .open-btn {
+            background-color: #b31a08;
+            color: white;
+        }
+
+        .download-btn {
+            background-color: #333aa1;
+            color: white;
+        }
+
+        .upload-footer {
+            background-color: white;
+            border: 3px solid #b3891d;
+            border-radius: 8px;
+            padding: 30px;
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .upload-footer-text {
+            font-size: 24px;
+            color: #999;
+            font-style: italic;
+        }
+
+        .upload-footer-btn {
+            background-color: #b31a08;
+            color: white;
+            border: none;
+            padding: 20px 60px;
+            border-radius: 8px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .upload-footer-btn:hover {
+            background-color: #8f1406;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Search Bar (with Year Filter) -->
+        <div class="search-bar">
+            <!-- Logo -->
+            <div class="logo">
+                <img src="{% static 'logo.png' %}" alt="PAMANTASAN NG LUNGSOD NG MAYINILA">
+            </div>
+
+            <!-- Unified Search Container -->
+            <form method="get" class="search-container">
+                <input 
+                    type="text" 
+                    class="search-input" 
+                    name="q" 
+                    placeholder="E.g. Juan Dela Cruz" 
+                    value="{{ query }}">
+                
+                <div class="divider"></div>
+                
+                <select name="year" class="year-filter" id="yearFilter">
+                    <option value="">YEAR</option>
+                    <option value="2024" {% if year == '2024' %}selected{% endif %}>2024</option>
+                    <option value="2025" {% if year == '2025' %}selected{% endif %}>2025</option>
+                    <option value="2026" {% if year == '2026' %}selected{% endif %}>2026</option>
+                    <option value="2027" {% if year == '2027' %}selected{% endif %}>2027</option>
+                    <option value="2028" {% if year == '2028' %}selected{% endif %}>2028</option>
+                </select>
+                
+                <div class="divider2"></div>
+                
+                <button type="submit" class="search-btn">
+                    SEARCH
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="m21 21-4.35-4.35"></path>
+                    </svg>
+                </button>
+            </form>
+        </div>
+
+        <!-- Main Content Area (scrollable) -->
+        <div class="main-content">
+            {% if results %}
+                <!-- Results List -->
+                {% for r in results %}
+                <div class="file-item">
+                    <div class="file-info">
+                        <div class="file-name">{{ r.filename }} - Page {{ r.page }}</div>
+                        <div class="file-preview">
+                            {{ r.snippet|safe }}
+                        </div>
+                    </div>
+                    <div class="file-actions">
+                        <a href="{{ r.file_url }}" target="_blank" class="action-btn open-btn">OPEN</a>
+                        <a href="{{ r.file_url }}" download class="action-btn download-btn">DOWNLOAD</a>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="no-results">
+                    {% if query or year %}
+                        <p>No results found{% if query %} for "{{ query }}"{% endif %}{% if query and year %} in year {{ year }}{% elif year %} in year {{ year }}{% endif %}</p>
+                    {% else %}
+                        <p>Enter a search term to find documents</p>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Upload Footer -->
+<div class="upload-footer">
+    <a href="{% url 'all_documents' %}" style="text-decoration: none; color: inherit;">
+        <div class="upload-footer-text">
+            You have a total of {{ total_files }} file{% if total_files != 1 %}s{% endif %}. Upload your file here.
+        </div>
+    </a>
+    <a href="{% url 'upload_documents' %}" class="upload-footer-btn">UPLOAD FILES</a>
+</div>
+    <script>
+        // Optional: Uncomment to auto-submit when year is selected (only if query exists)
+        // document.getElementById('yearFilter').addEventListener('change', function() {
+        //     const query = document.querySelector('.search-input').value;
+        //     if (query) {
+        //         this.closest('form').submit();
+        //     }
+        // });
+    </script>
+</body>
+</html>

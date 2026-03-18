@@ -1,0 +1,39 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>All Documents</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #faf8f7; }
+        h1 { color: #b31a08; }
+        .doc-list { margin-top: 20px; }
+        .doc-item { background: white; padding: 15px 20px; margin-bottom: 10px; border-radius: 5px; border: 2px solid #b3891d; display: flex; justify-content: space-between; align-items: center; }
+        .doc-name { font-weight: bold; font-size: 16px; }
+        .doc-actions a { margin-left: 10px; text-decoration: none; padding: 8px 15px; border-radius: 5px; color: white; }
+        .open-btn { background-color: #b31a08; }
+        .download-btn { background-color: #333aa1; }
+    </style>
+</head>
+<body>
+    <h1>All Documents ({{ total_files }})</h1>
+
+    <div class="doc-list">
+        {% if documents %}
+            {% for doc in documents %}
+            <div class="doc-item">
+                <div class="doc-name">{{ doc.title }}</div>
+                <div class="doc-actions">
+                    <a href="{{ doc.file.url }}" target="_blank" class="open-btn">OPEN</a>
+                    <a href="{{ doc.file.url }}" download class="download-btn">DOWNLOAD</a>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p>No documents uploaded yet.</p>
+        {% endif %}
+    </div>
+
+    <p><a href="{% url 'search' %}">← Back to Search</a></p>
+</body>
+</html>

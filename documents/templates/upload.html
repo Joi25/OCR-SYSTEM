@@ -1,0 +1,360 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Documents</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to left, #ffffff, #faf8f7);
+            padding: 10px;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            height: calc(100% - 20px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .search-bar {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-shrink: 0;
+            width: 100%;
+        }
+
+        .logo {
+            flex-shrink: 0;
+        }
+
+        .logo img {
+            height: 50px;
+            width: auto;
+        }
+
+        .search-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            border: 3px solid #b3891d;
+            border-radius: 8px;
+            background: white;
+            padding: 0;
+            gap: 0;
+            min-height: 50px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 15px 20px;
+            border: none;
+            font-size: 18px;
+            font-style: italic;
+            color: #999;
+            background: transparent;
+            outline: none;
+        }
+
+        .search-input::placeholder {
+            color: #999;
+        }
+
+        .search-input:disabled {
+            color: #ccc;
+            cursor: not-allowed;
+        }
+
+        .divider {
+            width: 1px;
+            height: 40px;
+            background-color: #b3891d;
+        }
+
+        .year-filter {
+            padding: 15px 20px;
+            border: none;
+            font-size: 18px;
+            background: transparent;
+            color: #999;
+            cursor: pointer;
+            min-width: 120px;
+            appearance: none;
+            outline: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b3891d' stroke-width='2'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/csvg%3e");
+            background-repeat: no-repeat;
+            background-position: right 8px center;
+            background-size: 1.2em;
+            padding-right: 30px;
+        }
+
+        .year-filter:hover {
+            color: #666;
+        }
+
+        .year-filter:disabled {
+            color: #ccc;
+            cursor: not-allowed;
+        }
+
+        .divider2 {
+            width: 1px;
+            height: 40px;
+            background-color: #b3891d;
+        }
+
+        .search-btn {
+            background-color: transparent;
+            color: #666;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 0;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.3s;
+            outline: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .search-btn:hover:not(:disabled) {
+            color: #b31a08;
+        }
+
+        .search-btn:disabled {
+            color: #ccc;
+            cursor: not-allowed;
+        }
+
+        .search-icon {
+            width: 22px;
+            height: 22px;
+        }
+
+        .main-content {
+            background-color: white;
+            border: 3px solid #b3891d;
+            border-radius: 8px;
+            padding: 60px;
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .upload-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .document-icon {
+            width: 150px;
+            height: 150px;
+            margin-bottom: 30px;
+            stroke: #333;
+            stroke-width: 2;
+        }
+
+        .upload-btn {
+            background-color: #b31a08;
+            color: white;
+            border: none;
+            padding: 20px 80px;
+            border-radius: 8px;
+            font-size: 22px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: background-color 0.3s;
+        }
+
+        .upload-btn:hover {
+            background-color: #8f1406;
+        }
+
+        .upload-info {
+            text-align: center;
+            font-size: 16px;
+            line-height: 1.8;
+            color: #666;
+        }
+
+        .upload-info p {
+            margin: 5px 0;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .messages {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+            padding: 12px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+
+        .messages.error {
+            background: #f8d7da;
+            border-color: #f5c6cb;
+            color: #b31a08;
+        }
+
+        .back-to-search {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .back-to-search a {
+            color: #b31a08;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .back-to-search a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Search Bar (matching search.html) -->
+        <div class="search-bar">
+            <!-- Logo -->
+            <div class="logo">
+                <img src="{% static 'logo.png' %}" alt="PAMANTASAN NG LUNGSOD NG MAYINILA">
+            </div>
+
+            <!-- Unified Search Container -->
+            <div class="search-container" id="searchContainer">
+    <input 
+        type="text" 
+        class="search-input" 
+        name="q" 
+        placeholder="E.g. Juan Dela Cruz" 
+        >
+    
+    <div class="divider"></div>
+    
+    <select name="year" class="year-filter" id="yearFilter">
+        <option value="">YEAR</option>
+        <option value="2024">2024</option>
+        <option value="2025">2025</option>
+        <option value="2026">2026</option>
+        <option value="2027">2027</option>
+        <option value="2028">2028</option>
+    </select>
+    
+    <div class="divider2"></div>
+    
+    <button type="submit" class="search-btn">
+        SEARCH
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.35-4.35"></path>
+        </svg>
+    </button>
+</div>
+        </div>
+
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <!-- Messages -->
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="messages {% if message.tags %}{{ message.tags }}{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <div class="upload-area">
+                <svg class="document-icon" viewBox="0 0 24 24" fill="none">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <polyline points="14 2 14 8 20 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <line x1="16" y1="13" x2="8" y2="13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <line x1="16" y1="17" x2="8" y2="17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <polyline points="10 9 9 9 8 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                
+                <form method="post" enctype="multipart/form-data" id="uploadForm">
+                    {% csrf_token %}
+                    <input type="file" name="files" id="fileInput" class="file-input" accept=".pdf" multiple required>
+                    <button type="button" class="upload-btn" onclick="document.getElementById('fileInput').click()">UPLOAD FILES</button>
+                </form>
+                
+                <div class="upload-info">
+                    <p><strong>Add new documents to the Database.</strong></p>
+                    <p>Upload PDF files (multiple files supported).</p>
+                </div>
+
+                <div class="back-to-search">
+                    <a href="{% url 'search' %}">← Back to Search</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    // Auto-submit form when file is selected
+    document.getElementById('fileInput').addEventListener('change', function() {
+        if (this.files.length > 0) {
+            if (this.files.length > 1) {
+                alert('Uploading ' + this.files.length + ' files. This may take a moment...');
+            }
+            document.getElementById('uploadForm').submit();
+        }
+    });
+
+    const searchForm = document.querySelector('.search-container');
+    const searchInput = searchForm.querySelector('input[name="q"]');
+    const yearSelect = searchForm.querySelector('select[name="year"]');
+
+    // Make entire container clickable only if input and year are empty
+    searchForm.addEventListener('click', function(e) {
+        if (['INPUT', 'SELECT', 'BUTTON'].includes(e.target.tagName)) return;
+
+        if (searchInput.value.trim() === "" && yearSelect.value.trim() === "") {
+            window.location.href = "{% url 'search' %}";
+        }
+    });
+
+    // Submit form on Enter key inside input
+    searchInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault(); // Prevent form from accidentally reloading page
+            searchForm.submit();
+        }
+    });
+
+    // Upload button should still open file picker without triggering search
+    document.querySelector('.upload-btn').addEventListener('click', function(event) {
+        event.stopPropagation();
+        document.getElementById('fileInput').click();
+    });
+</script>
+</body>
+</html>
